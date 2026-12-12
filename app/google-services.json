@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "740096956147",
+    "project_id": "impulsarecibe",
+    "storage_bucket": "impulsarecibe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:740096956147:android:86ed26093576d5cc860986",
+        "android_client_info": {
+          "package_name": "com.g03.impulsarecibe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOgZTFccV3bP67UDVmL9uW3-AzQDx4UVo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
