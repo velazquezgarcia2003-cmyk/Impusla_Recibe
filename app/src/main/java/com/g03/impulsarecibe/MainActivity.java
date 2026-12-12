@@ -2,6 +2,7 @@ package com.g03.impulsarecibe;
 
 import android.os.Bundle;
 import android.content.Intent;
+import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +19,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPuntos;
     private TextView tvRol;
 
+    private Button btnCerrarSesion;
+
     private FirebaseAuth auth;
     private FirebaseFirestore db;
 
@@ -26,26 +29,28 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Vincular los elementos del XML
+        // Vincular elementos del XML
         tvNombre = findViewById(R.id.tvNombre);
         tvEmail = findViewById(R.id.tvEmail);
         tvPuntos = findViewById(R.id.tvPuntos);
         tvRol = findViewById(R.id.tvRol);
+        btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
 
         // Conexiones con Firebase
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Recuperar los datos del usuario
+        // Acción del botón de cerrar sesión vinculado al metodo cerrar sesion
+        btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
+
+        // Recuperar datos del usuario
         cargarUsuario();
     }
 
     private void cargarUsuario() {
 
-        // Obtener el usuario que tiene la sesión iniciada
         FirebaseUser usuarioActual = auth.getCurrentUser();
 
-        // Comprobar si existe una sesión
         if (usuarioActual == null) {
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
@@ -53,10 +58,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Obtener el identificador del usuario
         String uid = usuarioActual.getUid();
 
-        // Buscar su perfil en Firestore
         db.collection("usuarios").document(uid).get()
 
                 .addOnSuccessListener(documento -> {
@@ -92,5 +95,20 @@ public class MainActivity extends AppCompatActivity {
 
         Toast.makeText(this, mensaje,
                 Toast.LENGTH_LONG).show();
+    }
+
+    // Nuevo boton (metodo) para cerrar sesión
+    private void cerrarSesion() {
+
+        auth.signOut();
+
+        Intent intent = new Intent(this, LoginActivity.class);
+
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        startActivity(intent);
+
+        finish();
     }
 }
