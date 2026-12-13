@@ -45,6 +45,17 @@ public class MainActivity extends AppCompatActivity {
 
         // Recuperar datos del usuario
         cargarUsuario();
+
+        // Vinculamos el botón para ver las campañas en main
+        Button btnVerCampanas = findViewById(R.id.btnVerCampanas);
+
+
+        btnVerCampanas.setOnClickListener(v -> {
+
+            Intent intent = new Intent(this, CampanasActivity.class);
+
+            startActivity(intent);
+        });
     }
 
     private void cargarUsuario() {
