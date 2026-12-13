@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Contenedor principal del detalle de la campaña -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center_vertical">
+
+    <!-- Título de la campaña -->
+    <TextView
+        android:id="@+id/tvDetalleTitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cargando campaña..."
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <!-- Descripción de la campaña -->
+    <TextView
+        android:id="@+id/tvDetalleDescripcion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp" />
+
+    <!-- Dinero recaudado y objetivo -->
+    <TextView
+        android:id="@+id/tvDetalleRecaudacion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <!-- Barra que muestra el progreso de la recaudación -->
+    <ProgressBar
+        android:id="@+id/pbRecaudacion"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:max="100"
+        android:progress="0" />
+
+    <!-- Porcentaje del objetivo conseguido -->
+    <TextView
+        android:id="@+id/tvPorcentaje"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp" />
+
+    <!-- Botón que utilizaremos posteriormente para donar -->
+    <Button
+        android:id="@+id/btnDonar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:enabled="false"
+        android:text="Realizar donación" />
+
+</LinearLayout>

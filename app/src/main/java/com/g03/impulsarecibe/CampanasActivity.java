@@ -1,18 +1,18 @@
 package com.g03.impulsarecibe;
 
-// clases de Android
+// Importamos las clases necesarias de Android
 import android.os.Bundle;
 import android.content.Intent;
 import android.widget.TextView;
-// clases de Firebase
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-// FirebaseAutthentication para comprobar las sesiones.
+// Importamos Firebase Authentication para comprobar la sesión
 import com.google.firebase.auth.FirebaseAuth;
-// Clases de nuestra aplicación propias
 
+// Importamos nuestro Adapter y repositorio de campañas
 import com.g03.impulsarecibe.adapter.CampanaAdapter;
 import com.g03.impulsarecibe.repository.CampanaRepository;
 
@@ -34,6 +34,7 @@ public class CampanasActivity extends AppCompatActivity {
         setContentView(R.layout.activity_campanas);
 
         // Comprobamos que el usuario tenga una sesión iniciada
+        // antes de permitirle acceder a esta pantalla
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
 
             startActivity(new Intent(this, LoginActivity.class));
@@ -45,8 +46,8 @@ public class CampanasActivity extends AppCompatActivity {
         rvCampanas = findViewById(R.id.rvCampanas);
         tvEstadoCampanas = findViewById(R.id.tvEstadoCampanas);
 
-        // Configuramos la lista para mostrar las campañas de forma vertical una debajo de la otra
-
+        // Configuramos la lista para mostrar las campañas
+        // verticalmente, una debajo de otra
         rvCampanas.setLayoutManager(
                 new LinearLayoutManager(this));
 
@@ -66,10 +67,19 @@ public class CampanasActivity extends AppCompatActivity {
                 // Si la consulta funciona correctamente
                 .addOnSuccessListener(this, campanas -> {
 
-                    // Creamos un Adapter entregándole
-                    // la lista de campañas recuperadas
-                    CampanaAdapter adapter =
-                            new CampanaAdapter(campanas);
+                    // Creamos el Adapter y detectamos
+                    // qué campaña selecciona el usuario
+                    CampanaAdapter adapter = new CampanaAdapter(
+                            campanas, campana -> {
+
+                        Intent intent = new Intent(
+                                this, DetalleCampanaActivity.class);
+
+                        // Enviamos el ID de la campaña seleccionada
+                        intent.putExtra("campanaId", campana.getId());
+
+                        startActivity(intent);
+                    });
 
                     // Vinculamos el Adapter con RecyclerView
                     rvCampanas.setAdapter(adapter);

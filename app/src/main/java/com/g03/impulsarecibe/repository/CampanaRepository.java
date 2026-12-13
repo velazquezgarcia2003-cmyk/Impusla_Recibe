@@ -22,4 +22,13 @@ public class CampanaRepository {
                 .continueWith(task ->
                         task.getResult().toObjects(Campana.class));
     }
+    // Recuperamos una campaña concreta mediante su identificador
+    public Task<Campana> obtenerPorId(String id) {
+
+        return db.collection("campanas")
+                .document(id)
+                .get()
+                .continueWith(task ->
+                        task.getResult().toObject(Campana.class));
+    }
 }

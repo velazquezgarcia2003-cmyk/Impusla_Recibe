@@ -24,10 +24,20 @@ public class CampanaAdapter extends
         RecyclerView.Adapter<CampanaAdapter.CampanaViewHolder> {
 
     private List<Campana> campanas;
+    // Interfaz para avisar cuando el usuario pulsa una campaña
+    public interface OnCampanaClickListener {
 
-    // Constructor que recibe la lista de campañas
+        void onCampanaClick(Campana campana);
+    }
+    private OnCampanaClickListener listener;
+
     public CampanaAdapter(List<Campana> campanas) {
+        this(campanas, null);
+    }
+
+    public CampanaAdapter(List<Campana> campanas, OnCampanaClickListener listener) {
         this.campanas = campanas;
+        this.listener = listener;
     }
 
     // Método que Android ejecuta cuando necesita crear
@@ -58,6 +68,7 @@ public class CampanaAdapter extends
         holder.tvTitulo.setText(campana.getTitulo());
         holder.tvDescripcion.setText(campana.getDescripcion());
 
+
         // PENDIENTE REVISION !!!!!!
         String recaudacion = String.format(
                 new Locale("es", "ES"),
@@ -68,6 +79,14 @@ public class CampanaAdapter extends
 
 
         holder.tvRecaudacion.setText(recaudacion);
+
+
+        // Detectamos cuándo el usuario pulsa sobre la fila
+        holder.itemView.setOnClickListener(v -> {
+
+            // Enviamos la campaña seleccionada a la Activity
+            listener.onCampanaClick(campana);
+        });
     }
 
     // Indicamos a RecyclerView cuántas campañas contiene nuestra lista
