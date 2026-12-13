@@ -1,0 +1,105 @@
+package com.g03.impulsarecibe.adapter;
+
+// Importamos las clases necesarias de Android
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+// Importamos las clases necesarias para trabajar con RecyclerView
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+// Importamos los recursos y nuestra clase Campana
+import com.g03.impulsarecibe.R;
+import com.g03.impulsarecibe.modelo.Campana;
+
+// Importamos las clases para trabajar con listas
+// y dar formato a los importes
+import java.util.List;
+import java.util.Locale;
+
+
+public class CampanaAdapter extends
+        RecyclerView.Adapter<CampanaAdapter.CampanaViewHolder> {
+
+    private List<Campana> campanas;
+
+    // Constructor que recibe la lista de campañas
+    public CampanaAdapter(List<Campana> campanas) {
+        this.campanas = campanas;
+    }
+
+    // Método que Android ejecuta cuando necesita crear
+    // una nueva fila para mostrar una campaña
+    @NonNull
+    @Override
+    public CampanaViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent, int viewType) {
+
+        View vista = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_campana, parent, false);
+
+        // Creamos un ViewHolder para guardar las referencias
+        // a los elementos visuales de esta fila
+        return new CampanaViewHolder(vista);
+    }
+
+    // Método que coloca los datos de una campaña
+    // en los elementos visuales de su fila
+    @Override
+    public void onBindViewHolder(
+            @NonNull CampanaViewHolder holder, int position) {
+
+        // Recuperamos la campaña de la posición correspondiente
+        Campana campana = campanas.get(position);
+
+        // Mostramos el título y la descripción
+        holder.tvTitulo.setText(campana.getTitulo());
+        holder.tvDescripcion.setText(campana.getDescripcion());
+
+        // PENDIENTE REVISION !!!!!!
+        String recaudacion = String.format(
+                new Locale("es", "ES"),
+                "%.2f € de %.2f €",
+                campana.getRecaudadoCent() / 100.0,
+                campana.getMetaCent() / 100.0
+        );
+
+
+        holder.tvRecaudacion.setText(recaudacion);
+    }
+
+    // Indicamos a RecyclerView cuántas campañas contiene nuestra lista
+
+    @Override
+    public int getItemCount() {
+        return campanas.size();
+    }
+
+    // Clase interna que guarda los elementos visuales de cada fila de la lista
+    public static class CampanaViewHolder
+            extends RecyclerView.ViewHolder {
+
+        TextView tvTitulo;
+        TextView tvDescripcion;
+        TextView tvRecaudacion;
+
+        // Constructor que recibe la vista de una campaña
+        public CampanaViewHolder(@NonNull View itemView) {
+
+            super(itemView);
+
+            // Vinculo los elementos visuales con sus identificadores del archivo item_campana.xml
+
+            tvTitulo = itemView.findViewById(
+                    R.id.tvTituloCampana);
+
+            tvDescripcion = itemView.findViewById(
+                    R.id.tvDescripcionCampana);
+
+            tvRecaudacion = itemView.findViewById(
+                    R.id.tvRecaudacion);
+        }
+    }
+}

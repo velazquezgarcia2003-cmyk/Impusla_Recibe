@@ -52,5 +52,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
         android:text="Cerrar sesión" />
+    <Button
+        android:id="@+id/btnVerCampanas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ver campañas" />
 
 </LinearLayout>
