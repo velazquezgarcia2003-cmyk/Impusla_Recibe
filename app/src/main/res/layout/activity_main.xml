@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Impulsa+Recibe"
+        android:text="@string/impulsa_recibe_2"
         android:textSize="28sp"
         android:textStyle="bold" />
 
@@ -20,14 +20,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="Cargando nombre..."
+        android:text="@string/cargando_nombre"
         android:textSize="24sp" />
 
     <TextView
         android:id="@+id/tvEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cargando correo..."
+        android:text="@string/cargando_correo"
         android:textSize="16sp" />
 
     <TextView
@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="Cargando puntos..."
+        android:text="@string/cargando_puntos"
         android:textSize="26sp"
         android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
         android:id="@+id/tvRol"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cargando rol..."
+        android:text="@string/cargando_rol"
         android:textSize="18sp" />
 
     <Button
@@ -51,11 +51,30 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:text="Cerrar sesión" />
+        android:text="@string/cerrar_sesi_n" />
     <Button
         android:id="@+id/btnVerCampanas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ver campañas" />
+        android:text="@string/ver_campa_as" />
+
+    <Button
+        android:id="@+id/btnHistorialDonaciones"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#226B4C"
+        android:text="@string/historial_de_donaciones_2"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold" />
+    <Button
+        android:id="@+id/btnHistorialCambios"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#226B4C"
+        android:text="@string/historial_de_canjes"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold" />
 
 </LinearLayout>

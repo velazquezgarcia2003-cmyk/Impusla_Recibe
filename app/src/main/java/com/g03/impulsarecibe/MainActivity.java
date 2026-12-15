@@ -1,5 +1,6 @@
 package com.g03.impulsarecibe;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.content.Intent;
 import android.widget.Button;
@@ -19,8 +20,6 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPuntos;
     private TextView tvRol;
 
-    private Button btnCerrarSesion;
-
     private FirebaseAuth auth;
     private FirebaseFirestore db;
 
@@ -34,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
         tvEmail = findViewById(R.id.tvEmail);
         tvPuntos = findViewById(R.id.tvPuntos);
         tvRol = findViewById(R.id.tvRol);
-        btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
+        Button btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
 
         // Conexiones con Firebase
         auth = FirebaseAuth.getInstance();
@@ -56,8 +55,29 @@ public class MainActivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+
+        // Vinculamos el botón para ver el historial de donaciones
+        Button btnHistorialDonaciones = findViewById(R.id.btnHistorialDonaciones);
+
+        btnHistorialDonaciones.setOnClickListener(v -> {
+
+            Intent intent = new Intent(MainActivity.this, HistorialDonacionesActivity.class);
+
+            startActivity(intent);
+        });
+
+        // Vinculamos el botón para ver el historial de cambios
+        Button btnHistorialCambios = findViewById(R.id.btnHistorialCambios);
+
+        btnHistorialCambios.setOnClickListener(v -> {
+
+            Intent intent = new Intent(MainActivity.this, HistorialCambiosActivity.class);
+
+            startActivity(intent);
+        });
     }
 
+    @SuppressLint("SetTextI18n")
     private void cargarUsuario() {
 
         FirebaseUser usuarioActual = auth.getCurrentUser();
@@ -92,23 +112,22 @@ public class MainActivity extends AppCompatActivity {
                     }
                 })
 
-                .addOnFailureListener(e -> {
-                    mostrarError("Error al cargar los datos");
-                });
+                .addOnFailureListener(e -> mostrarError("Error al cargar los datos"));
     }
 
+    @SuppressLint("SetTextI18n")
     private void mostrarError(String mensaje) {
 
         tvNombre.setText(mensaje);
         tvEmail.setText("");
-        tvPuntos.setText("Puntos no disponibles");
+        tvPuntos.setText("Puntos no disposables");
         tvRol.setText("");
 
         Toast.makeText(this, mensaje,
                 Toast.LENGTH_LONG).show();
     }
 
-    // Nuevo boton (metodo) para cerrar sesión
+    // Nuevo botón (metodo) para cerrar sesión
     private void cerrarSesion() {
 
         auth.signOut();
@@ -122,4 +141,5 @@ public class MainActivity extends AppCompatActivity {
 
         finish();
     }
+
 }
