@@ -8,7 +8,6 @@ import android.widget.TextView;
 import android.view.View;
 import android.widget.Toast;
 
-
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -28,6 +27,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -45,12 +45,8 @@ public class MainActivity extends AppCompatActivity {
         // Acción del botón de cerrar sesión vinculado al metodo cerrar sesion
         btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
 
-        // Recuperar datos del usuario
-        cargarUsuario();
-
         // Vinculamos el botón para ver las campañas en main
         Button btnVerCampanas = findViewById(R.id.btnVerCampanas);
-
 
         btnVerCampanas.setOnClickListener(v -> {
 
@@ -86,12 +82,22 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, AdminActivity.class)));
     }
 
+    // Actualizamos los datos al regresar al perfil
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+
+        cargarUsuario();
+    }
+
     @SuppressLint("SetTextI18n")
     private void cargarUsuario() {
 
         FirebaseUser usuarioActual = auth.getCurrentUser();
 
         if (usuarioActual == null) {
+
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
             finish();
@@ -112,12 +118,16 @@ public class MainActivity extends AppCompatActivity {
                         String rol = documento.getString("rol");
 
                         // Muestra el botón admin si coincide con su rol
-                        btnAdministracion.setVisibility("admin".equalsIgnoreCase(rol) ? View.VISIBLE : View.GONE);
+                        btnAdministracion.setVisibility(
+                                "admin".equalsIgnoreCase(rol)
+                                        ? View.VISIBLE : View.GONE);
 
                         // Limpia el nombre y pone en mayúscula su primera letra.
                         String nombreVisible = nombre == null ? "" : nombre.trim();
 
-                        if (!nombreVisible.isEmpty()) {nombreVisible = nombreVisible.substring(0, 1).toUpperCase()
+                        if (!nombreVisible.isEmpty()) {
+
+                            nombreVisible = nombreVisible.substring(0, 1).toUpperCase()
                                     + nombreVisible.substring(1);
                         }
 
@@ -127,12 +137,13 @@ public class MainActivity extends AppCompatActivity {
                         tvRol.setText("Rol: " + rol);
 
                     } else {
+
                         mostrarError("No se encontró el perfil");
                     }
                 })
 
-                .addOnFailureListener(e -> mostrarError("Error al cargar los datos"));
-
+                .addOnFailureListener(e ->
+                        mostrarError("Error al cargar los datos"));
     }
 
     @SuppressLint("SetTextI18n")
@@ -140,8 +151,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvNombre.setText(mensaje);
         tvEmail.setText("");
-        tvPuntos.setText("Puntos no disposables");
+        tvPuntos.setText("Puntos no disponibles");
         tvRol.setText("");
+        btnAdministracion.setVisibility(View.GONE);
 
         Toast.makeText(this, mensaje,
                 Toast.LENGTH_LONG).show();
@@ -161,5 +173,4 @@ public class MainActivity extends AppCompatActivity {
 
         finish();
     }
-
 }

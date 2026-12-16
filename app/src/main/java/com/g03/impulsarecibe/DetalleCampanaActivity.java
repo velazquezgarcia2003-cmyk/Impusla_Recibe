@@ -1,6 +1,7 @@
 package com.g03.impulsarecibe;
 
 import android.os.Bundle;
+import android.content.Intent;
 import android.text.InputType;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,11 +13,13 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.g03.impulsarecibe.modelo.Campana;
 import com.g03.impulsarecibe.repository.CampanaRepository;
+import com.g03.impulsarecibe.repository.DonacionRepository;
 
 import java.util.Locale;
+import java.util.UUID;
+import java.math.BigDecimal;
 
 public class DetalleCampanaActivity extends AppCompatActivity {
 
@@ -29,10 +32,20 @@ public class DetalleCampanaActivity extends AppCompatActivity {
     private CampanaRepository repository;
     private String campanaId;
 
+    private DonacionRepository donacionRepository;
+    private String operacionId;
+    private long importePendiente;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detalle_campana);
+
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
 
         tvTitulo = findViewById(R.id.tvDetalleTitulo);
         tvDescripcion = findViewById(R.id.tvDetalleDescripcion);
@@ -42,101 +55,207 @@ public class DetalleCampanaActivity extends AppCompatActivity {
         btnDonar = findViewById(R.id.btnDonar);
         repository = new CampanaRepository();
 
+        donacionRepository = new DonacionRepository();
+
+        // Recuperamos la operación si se ha girado la pantalla
+        if (savedInstanceState != null) {
+            operacionId = savedInstanceState.getString("operacionId");
+            importePendiente = savedInstanceState.getLong("importePendiente");
+        }
+
         campanaId = getIntent().getStringExtra("campanaId");
+
         if (campanaId == null || campanaId.trim().isEmpty()) {
             mostrarError("No se encontró la campaña solicitada");
             btnDonar.setEnabled(false);
             return;
         }
+
         btnDonar.setEnabled(false);
+
+        btnDonar.setOnClickListener(v -> {
+
+            if (operacionId != null) {
+                ejecutarDonacion();
+            } else {
+                mostrarDialogoAportacion();
+            }
+        });
+
         cargarCampana();
     }
 
     private void cargarCampana() {
+
+        btnDonar.setEnabled(false);
+
         repository.obtenerPorId(campanaId)
                 .addOnSuccessListener(this, campana -> {
+
                     if (campana == null) {
                         mostrarError("La campaña no existe");
                         btnDonar.setEnabled(false);
                         return;
                     }
+
                     mostrarCampana(campana);
-                    boolean activa = "activa".equalsIgnoreCase(campana.getEstado());
-                    btnDonar.setEnabled(activa);
-                    btnDonar.setText(activa ? getString(R.string.apoyar_esta_campa_a) : getString(R.string.campa_a_finalizada));
-                    btnDonar.setOnClickListener(v -> mostrarDialogoAportacion());
+
+                    boolean activa = "activa".equals(campana.getEstado());
+
+                    btnDonar.setEnabled(activa || operacionId != null);
+
+                    btnDonar.setText(operacionId != null
+                            ? "Reintentar donación"
+                            : activa
+                            ? getString(R.string.apoyar_esta_campa_a)
+                            : getString(R.string.campa_a_finalizada));
                 })
+
                 .addOnFailureListener(this, error ->
                         mostrarError("No se pudo cargar la campaña"));
     }
 
     private void mostrarCampana(Campana campana) {
+
         tvTitulo.setText(valor(campana.getTitulo(), "Campaña"));
-        tvDescripcion.setText(valor(campana.getDescripcion(), "Sin descripción"));
+
+        tvDescripcion.setText(
+                valor(campana.getDescripcion(), "Sin descripción"));
+
         long meta = Math.max(0, campana.getMetaCent());
         long recaudado = Math.max(0, campana.getRecaudadoCent());
-        tvRecaudacion.setText(String.format(Locale.getDefault(), "%.2f € de %.2f €",
+
+        tvRecaudacion.setText(String.format(
+                Locale.getDefault(), "%.2f € de %.2f €",
                 recaudado / 100.0, meta / 100.0));
-        int porcentaje = meta == 0 ? 0 : (int) Math.min(100, recaudado * 100.0 / meta);
+
+        int porcentaje = meta == 0 ? 0
+                : (int) Math.min(100, recaudado * 100.0 / meta);
+
         pbRecaudacion.setProgress(porcentaje);
-        tvPorcentaje.setText(getString(R.string.porcentaje_conseguido, porcentaje));
+
+        tvPorcentaje.setText(
+                getString(R.string.porcentaje_conseguido, porcentaje));
     }
 
     private void mostrarDialogoAportacion() {
+
         EditText importe = new EditText(this);
         importe.setHint("Importe en euros");
-        importe.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+
+        importe.setInputType(InputType.TYPE_CLASS_NUMBER
+                | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+
         importe.setText("5");
+
         new AlertDialog.Builder(this)
                 .setTitle("Aportación simulada")
-                .setMessage("No se realizará ningún pago real.")
+                .setMessage("No se realizará ningún pago real. "
+                        + "Recibirás un punto por cada euro completo.")
                 .setView(importe)
                 .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Confirmar", (dialog, which) -> registrarAportacion(importe.getText().toString()))
+                .setPositiveButton("Confirmar", (dialog, which) ->
+                        registrarAportacion(importe.getText().toString()))
                 .show();
     }
 
     private void registrarAportacion(String valor) {
+
         long centimos;
+
         try {
-            double euros = Double.parseDouble(valor.trim().replace(',', '.'));
-            if (!Double.isFinite(euros) || euros <= 0 || euros > 1000000) {
+
+            String texto = valor.trim().replace(',', '.');
+
+            if (!texto.matches("[0-9]+(\\.[0-9]{1,2})?")) {
                 throw new NumberFormatException();
             }
-            centimos = Math.round(euros * 100);
-        } catch (NumberFormatException error) {
-            Toast.makeText(this, "Introduce un importe válido mayor que cero", Toast.LENGTH_LONG).show();
+
+            centimos = new BigDecimal(texto)
+                    .movePointRight(2)
+                    .longValueExact();
+
+            if (centimos <= 0) {
+                throw new NumberFormatException();
+            }
+
+        } catch (NumberFormatException | ArithmeticException error) {
+
+            Toast.makeText(this,
+                    "Introduce un importe válido mayor que cero",
+                    Toast.LENGTH_LONG).show();
+
             return;
         }
 
-        FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
-        if (usuario == null) {
-            Toast.makeText(this, "Inicia sesión para realizar una aportación", Toast.LENGTH_LONG).show();
+        // Generamos el identificador de la donación
+        operacionId = UUID.randomUUID().toString();
+        importePendiente = centimos;
+
+        ejecutarDonacion();
+    }
+
+    // Registramos la donación y actualizamos los puntos
+    private void ejecutarDonacion() {
+
+        if (operacionId == null) {
             return;
         }
 
         btnDonar.setEnabled(false);
-        repository.aportarSimulado(campanaId, centimos, usuario.getUid())
-                .addOnSuccessListener(this, unused -> {
-                    Toast.makeText(this, "Aportación simulada registrada", Toast.LENGTH_SHORT).show();
+
+        donacionRepository.donar(
+                        campanaId,
+                        importePendiente,
+                        operacionId)
+
+                .addOnSuccessListener(this, puntos -> {
+
+                    operacionId = null;
+                    importePendiente = 0;
+
+                    Toast.makeText(this,
+                            "Donación realizada. Has ganado "
+                                    + puntos + " puntos",
+                            Toast.LENGTH_LONG).show();
+
                     cargarCampana();
                 })
+
                 .addOnFailureListener(this, error -> {
+
                     btnDonar.setEnabled(true);
-                    Toast.makeText(this, "No se pudo registrar la aportación: " + error.getMessage(),
+                    btnDonar.setText("Reintentar donación");
+
+                    Toast.makeText(this,
+                            "Error: " + error.getMessage(),
                             Toast.LENGTH_LONG).show();
                 });
     }
 
+    // Conservamos los datos de la operación pendiente
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+
+        super.onSaveInstanceState(outState);
+
+        outState.putString("operacionId", operacionId);
+        outState.putLong("importePendiente", importePendiente);
+    }
+
     private String valor(String texto, String alternativa) {
-        return texto == null || texto.trim().isEmpty() ? alternativa : texto;
+
+        return texto == null || texto.trim().isEmpty()
+                ? alternativa : texto;
     }
 
     private void mostrarError(String mensaje) {
+
         tvTitulo.setText(mensaje);
         tvDescripcion.setText("");
         tvRecaudacion.setText("");
         tvPorcentaje.setText("");
+
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
     }
 }
