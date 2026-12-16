@@ -1,36 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Contenedor principal de la pantalla de campañas -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Organiza la cabecera y la lista de campañas en vertical. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:background="#F5F7F1"
+    android:paddingStart="24dp"
+    android:paddingTop="28dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="16dp">
 
-    <!-- Título de la pantalla -->
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/impulsa_recibe_3"
+        android:textColor="#226B4C"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.08" />
+
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Campañas solidarias"
-        android:textSize="26sp"
+        android:layout_marginTop="24dp"
+        android:text="@string/campa_as_activas"
+        android:textColor="#18352A"
+        android:textSize="28sp"
         android:textStyle="bold" />
 
-    <!-- Texto que indica el estado de la consulta -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/descubre_proyectos_que_puedes_apoyar"
+        android:textColor="#748178"
+        android:textSize="15sp" />
+
+
     <TextView
         android:id="@+id/tvEstadoCampanas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cargando campañas..."
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="20dp"
+        android:text="@string/cargando_campa_as_2"
+        android:textColor="#748178"
+        android:textSize="14sp" />
 
-    <!-- Lista donde se mostrarán todas las campañas activas -->
+    <!-- Se muestra aquí las tarjetas de campañas. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCampanas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="16dp" />
+        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp" />
 
 </LinearLayout>

@@ -5,7 +5,9 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.widget.Button;
 import android.widget.TextView;
+import android.view.View;
 import android.widget.Toast;
+
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,6 +17,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
 
+    private Button btnAdministracion;
     private TextView tvNombre;
     private TextView tvEmail;
     private TextView tvPuntos;
@@ -75,6 +78,12 @@ public class MainActivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+
+        // Vinculamos el botón de administración
+        btnAdministracion = findViewById(R.id.btnAdministracion);
+
+        btnAdministracion.setOnClickListener(v ->
+                startActivity(new Intent(this, AdminActivity.class)));
     }
 
     @SuppressLint("SetTextI18n")
@@ -102,7 +111,17 @@ public class MainActivity extends AppCompatActivity {
                         Long puntos = documento.getLong("puntos");
                         String rol = documento.getString("rol");
 
-                        tvNombre.setText("Hola, " + nombre);
+                        // Muestra el botón admin si coincide con su rol
+                        btnAdministracion.setVisibility("admin".equalsIgnoreCase(rol) ? View.VISIBLE : View.GONE);
+
+                        // Limpia el nombre y pone en mayúscula su primera letra.
+                        String nombreVisible = nombre == null ? "" : nombre.trim();
+
+                        if (!nombreVisible.isEmpty()) {nombreVisible = nombreVisible.substring(0, 1).toUpperCase()
+                                    + nombreVisible.substring(1);
+                        }
+
+                        tvNombre.setText("Hola, " + nombreVisible);
                         tvEmail.setText(email);
                         tvPuntos.setText("Puntos: " + puntos);
                         tvRol.setText("Rol: " + rol);
@@ -113,6 +132,7 @@ public class MainActivity extends AppCompatActivity {
                 })
 
                 .addOnFailureListener(e -> mostrarError("Error al cargar los datos"));
+
     }
 
     @SuppressLint("SetTextI18n")
@@ -127,7 +147,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.LENGTH_LONG).show();
     }
 
-    // Nuevo botón (metodo) para cerrar sesión
+    // Nuevo botón para cerrar sesión
     private void cerrarSesion() {
 
         auth.signOut();

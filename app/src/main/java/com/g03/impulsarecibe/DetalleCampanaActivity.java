@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.g03.impulsarecibe.modelo.Campana;
 import com.g03.impulsarecibe.repository.CampanaRepository;
 
@@ -107,8 +109,14 @@ public class DetalleCampanaActivity extends AppCompatActivity {
             return;
         }
 
+        FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
+        if (usuario == null) {
+            Toast.makeText(this, "Inicia sesión para realizar una aportación", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         btnDonar.setEnabled(false);
-        repository.aportarSimulado(campanaId, centimos)
+        repository.aportarSimulado(campanaId, centimos, usuario.getUid())
                 .addOnSuccessListener(this, unused -> {
                     Toast.makeText(this, "Aportación simulada registrada", Toast.LENGTH_SHORT).show();
                     cargarCampana();

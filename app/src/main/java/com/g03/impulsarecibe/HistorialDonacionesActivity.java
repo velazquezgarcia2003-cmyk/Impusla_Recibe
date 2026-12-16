@@ -170,8 +170,9 @@ private String formatearFecha(DocumentSnapshot documento){
                     importeEuros != null ? importeEuros.doubleValue() : 0.0
             ));
 
-            holder.tvPuntos.setText( // muestra los puntos obtenidos
-                    "Puntos obtenidos: " + (puntos != null ? puntos : 0));
+            holder.tvPuntos.setText(puntos == null
+                    ? "Puntos no asignados"
+                    : "Puntos obtenidos: " + puntos);
         }
 
         // Informa a RecyclerView de cuántas tarjetas debe mostrar.
