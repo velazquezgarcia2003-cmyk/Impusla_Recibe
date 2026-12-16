@@ -80,6 +80,16 @@ public class MainActivity extends AppCompatActivity {
 
         btnAdministracion.setOnClickListener(v ->
                 startActivity(new Intent(this, AdminActivity.class)));
+
+        // Abrimos el catálogo de regalos
+        Button btnRegalos = findViewById(R.id.btnRegalos);
+
+        btnRegalos.setOnClickListener(v -> {
+
+            Intent intent = new Intent(this, RegalosActivity.class);
+
+            startActivity(intent);
+        });
     }
 
     // Actualizamos los datos al regresar al perfil

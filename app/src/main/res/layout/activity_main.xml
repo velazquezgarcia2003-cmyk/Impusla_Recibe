@@ -88,10 +88,18 @@
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:backgroundTint="#226B4C"
-            android:text="@string/tus_donaciosnes"
+            android:text="@string/tus_donaciones"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
-
+        <Button
+            android:id="@+id/btnRegalos"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#226B4C"
+            android:text="Catálogo de regalos"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
         <Button
             android:id="@+id/btnHistorialCambios"
             android:layout_width="match_parent"
