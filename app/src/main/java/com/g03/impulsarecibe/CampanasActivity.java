@@ -53,9 +53,17 @@ public class CampanasActivity extends AppCompatActivity {
 
         // Creamos un objeto de nuestro repositorio
         repository = new CampanaRepository();
+    }
 
-        // Llamamos al método que recupera las campañas
-        cargarCampanas();
+    // Actualizamos las campañas al regresar al listado
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+
+        if (repository != null) {
+            cargarCampanas();
+        }
     }
 
     // Método encargado de solicitar las campañas activas

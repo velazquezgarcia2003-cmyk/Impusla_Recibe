@@ -1,31 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginStart="2dp"
+    android:layout_marginEnd="2dp"
+    android:layout_marginBottom="14dp"
+    android:background="#FFFFFF"
+    android:elevation="3dp"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:layout_marginBottom="12dp">
+    android:padding="18dp">
 
     <TextView
         android:id="@+id/tvTituloCampana"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="22sp"
+        android:textColor="#18352A"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvDescripcionCampana"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:maxLines="3"
+        android:textColor="#748178"
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/tvRecaudacion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:textSize="18sp" />
+        android:layout_marginTop="14dp"
+        android:textColor="#226B4C"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
 </LinearLayout>
