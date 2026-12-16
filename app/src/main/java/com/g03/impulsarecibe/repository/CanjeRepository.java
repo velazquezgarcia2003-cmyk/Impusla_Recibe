@@ -1,3 +1,4 @@
+
 package com.g03.impulsarecibe.repository;
 
 import com.google.android.gms.tasks.Task;
@@ -139,8 +140,11 @@ public class CanjeRepository {
             // Realizamos los tres cambios en la misma transacción
             transaction.set(canjeRef, canje);
 
+            // Relacionamos el descuento de puntos con el canje
             transaction.update(usuarioRef,
-                    "puntos", puntos - coste);
+                    "puntos", puntos - coste,
+                    "ultimaOperacionId", operacionId,
+                    "ultimaOperacionTipo", "canje");
 
             transaction.update(regaloRef,
                     "stock", stock - 1);

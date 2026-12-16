@@ -1,6 +1,8 @@
+
 package com.g03.impulsarecibe.repository;
 
-import com.g03.impulsarecibe.modelo.Donacion;
+import android.util.Log;
+
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
@@ -8,6 +10,10 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FieldValue;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class DonacionRepository {
 
@@ -37,6 +43,11 @@ public class DonacionRepository {
                     new Exception("El importe debe ser positivo"));
         }
 
+        if (importeCent > 100000000) {
+            return Tasks.forException(
+                    new Exception("Importe superior al permitido"));
+        }
+
         if (campanaId == null || campanaId.isEmpty()
                 || operacionId == null || operacionId.isEmpty()) {
 
@@ -58,11 +69,15 @@ public class DonacionRepository {
         DocumentReference donacionRef = db.collection("donaciones")
                 .document(operacionId);
 
-        return db.runTransaction(transaction -> {
+        return db.<Long>runTransaction(transaction -> {
+
+            Log.d("ERROR_DONACION", "1. Comprobando donación");
 
             // Comprobamos si la donación ya existe
             DocumentSnapshot donacionDoc =
                     transaction.get(donacionRef);
+
+            Log.d("ERROR_DONACION", "2. Donación consultada");
 
             if (donacionDoc.exists()) {
 
@@ -90,8 +105,12 @@ public class DonacionRepository {
             DocumentSnapshot usuarioDoc =
                     transaction.get(usuarioRef);
 
+            Log.d("ERROR_DONACION", "3. Usuario consultado");
+
             DocumentSnapshot campanaDoc =
                     transaction.get(campanaRef);
+
+            Log.d("ERROR_DONACION", "4. Campaña consultada");
 
             if (!usuarioDoc.exists() || !campanaDoc.exists()) {
 
@@ -129,23 +148,42 @@ public class DonacionRepository {
 
             long nuevoRecaudado = recaudadoActual + importeCent;
 
-            Donacion donacion = new Donacion(
-                    uid,
-                    campanaId,
-                    importeCent,
-                    puntosOtorgados
-            );
+            // Preparamos los datos de la donación
+            Map<String, Object> donacion = new HashMap<>();
+
+            donacion.put("usuarioUid", uid);
+            donacion.put("campanaId", campanaId);
+            donacion.put("importeCent", importeCent);
+            donacion.put("puntosOtorgados", puntosOtorgados);
+
+            // Utilizamos la fecha del servidor de Firebase
+            donacion.put("fecha", FieldValue.serverTimestamp());
 
             // Guardamos los tres cambios en la misma transacción
             transaction.set(donacionRef, donacion);
 
             transaction.update(usuarioRef,
-                    "puntos", nuevosPuntos);
+                    "puntos", nuevosPuntos,
+                    "ultimaOperacionId", operacionId,
+                    "ultimaOperacionTipo", "donacion");
 
             transaction.update(campanaRef,
                     "recaudadoCent", nuevoRecaudado);
 
+            Log.d("ERROR_DONACION",
+                    "5. Cambios preparados para Firebase");
+
             return puntosOtorgados;
+
+        }).addOnSuccessListener(puntos -> {
+
+            Log.d("ERROR_DONACION",
+                    "6. Transacción realizada correctamente");
+
+        }).addOnFailureListener(error -> {
+
+            Log.e("ERROR_DONACION",
+                    "Error al realizar la transacción", error);
         });
     }
 }
