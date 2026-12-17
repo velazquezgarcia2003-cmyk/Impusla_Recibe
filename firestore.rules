@@ -286,9 +286,13 @@ service cloud.firestore {
           || resource.data.usuarioUid == request.auth.uid
         );
 
-      // Cada usuario consulta sus propias donaciones
+      // El administrador consulta todas las donaciones.
+      // Los demás usuarios solo consultan las suyas.
       allow list: if sesion()
-        && resource.data.usuarioUid == request.auth.uid;
+        && (
+          esAdmin()
+          || resource.data.usuarioUid == request.auth.uid
+        );
 
       // Registramos una donación nueva
       allow create: if sesion()
