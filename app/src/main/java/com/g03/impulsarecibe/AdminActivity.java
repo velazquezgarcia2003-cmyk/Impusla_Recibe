@@ -13,14 +13,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.g03.impulsarecibe.adapter.CampanaAdapter;
 import com.g03.impulsarecibe.modelo.Campana;
+import com.g03.impulsarecibe.repository.CampanaRepository;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AdminActivity extends AppCompatActivity {
 
-    // Elementos de la pantalla de administración.
+    // Elementos de la pantalla de gestión.
     private TextView tvEstadoAdmin;
     private RecyclerView rvCampanasAdmin;
     private Button btnNuevaCampana;
@@ -28,10 +31,14 @@ public class AdminActivity extends AppCompatActivity {
     // Conexiones con la sesión y Firestore.
     private FirebaseAuth auth;
     private FirebaseFirestore db;
+    private CampanaRepository repository;
 
-    // Prepara la pantalla y comprueba que sea el administrador
+    // Reutilizamos la pantalla para administración y Mis campañas.
+    private boolean modoAdmin;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin);
 
@@ -39,105 +46,139 @@ public class AdminActivity extends AppCompatActivity {
         rvCampanasAdmin = findViewById(R.id.rvCampanasAdmin);
         btnNuevaCampana = findViewById(R.id.btnNuevaCampana);
 
-        rvCampanasAdmin.setLayoutManager(
-                new LinearLayoutManager(this));
+        rvCampanasAdmin.setLayoutManager(new LinearLayoutManager(this));
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
+        repository = new CampanaRepository();
 
-        // Si no está registrado vuelve al inicio de sesión.
+        modoAdmin = getIntent().getBooleanExtra("modoAdmin", false);
+
+        TextView tvTituloGestion = findViewById(R.id.tvTituloGestion);
+        TextView tvDescripcionGestion = findViewById(R.id.tvDescripcionGestion);
+
+        if (modoAdmin) {
+
+            tvTituloGestion.setText("Administración");
+            tvDescripcionGestion.setText("Gestiona todas las campañas");
+
+        } else {
+
+            tvTituloGestion.setText("Mis campañas");
+            tvDescripcionGestion.setText("Crea y gestiona tus propias campañas");
+        }
+
+        btnNuevaCampana.setEnabled(false);
+        btnNuevaCampana.setOnClickListener(v -> abrirFormulario(null));
+    }
+
+    // Al volver del formulario refrescamos las campañas.
+    @Override
+    protected void onResume() {
+
+        super.onResume();
+        comprobarPermiso();
+    }
+
+    private void comprobarPermiso() {
+
+        btnNuevaCampana.setEnabled(false);
+        rvCampanasAdmin.setAdapter(null);
+
         if (auth.getCurrentUser() == null) {
+
             startActivity(new Intent(this, LoginActivity.class));
             finish();
             return;
         }
 
-        // Botón para crear una campaña.
-        btnNuevaCampana.setOnClickListener(v -> abrirFormulario(null));
-
-        // Verifica el rol en Firestore antes de cargar el panel.
-        comprobarRolAdmin();
-    }
-
-    // Lee el rol del perfil si no es administrador cierra el panel
-    private void comprobarRolAdmin() {
-        assert auth.getCurrentUser() != null;
         String uid = auth.getCurrentUser().getUid();
 
         db.collection("usuarios")
                 .document(uid)
                 .get()
                 .addOnSuccessListener(documento -> {
-                    String rol = documento.getString("rol");
 
-                    if (!"admin".equalsIgnoreCase(rol)) {
-                        Toast.makeText(this, "No tienes permiso para administrar campañas",
-                                Toast.LENGTH_LONG
-                        ).show();
+                    if (!documento.exists() ||
+                            (modoAdmin && !"admin".equals(documento.getString("rol")))) {
+
+                        Toast.makeText(this, "No tienes permiso",
+                                Toast.LENGTH_LONG).show();
+
                         finish();
                         return;
                     }
 
-                    // Solo los administradores llegan a cargar la lista.
+                    btnNuevaCampana.setEnabled(true);
                     cargarCampanas();
                 })
                 .addOnFailureListener(error -> {
-                    Toast.makeText(this, "No se pudo comprobar el rol",
-                            Toast.LENGTH_LONG
-                    ).show();
+
+                    Toast.makeText(this, "No se pudo comprobar el permiso",
+                            Toast.LENGTH_LONG).show();
+
                     finish();
                 });
     }
 
-    // Coge todas las campañas y las muestra
+    // Según el acceso mostramos todas las campañas o solo las propias.
     @SuppressLint("SetTextI18n")
     private void cargarCampanas() {
+
         tvEstadoAdmin.setText("Cargando campañas...");
 
-        db.collection("campanas")
-                .get()
-                .addOnSuccessListener(resultado -> {
-                    List<Campana> campanas = resultado.toObjects(Campana.class);
+        Task<List<Campana>> consulta;
 
-                    // Mira si esta vacío
-                    if (campanas.isEmpty()) {
-                        tvEstadoAdmin.setText("Todavía no hay campañas");
-                        return;
+        if (modoAdmin) {
+
+            consulta = repository.listarTodas();
+
+        } else {
+
+            consulta = repository.listarPropias();
+        }
+
+        consulta.addOnSuccessListener(resultado -> {
+
+                    List<Campana> campanas = new ArrayList<>();
+
+                    // Una campaña eliminada no se muestra en el listado.
+                    for (Campana campana : resultado) {
+
+                        if (!"eliminada".equals(campana.getEstado())) {
+                            campanas.add(campana);
+                        }
                     }
 
-                    tvEstadoAdmin.setText("Campañas: " + campanas.size());
-
-                    // Abre la campaña para poder editarla
                     CampanaAdapter adapter = new CampanaAdapter(campanas,
                             campana -> abrirFormulario(campana.getId()));
+
                     rvCampanasAdmin.setAdapter(adapter);
+
+                    if (campanas.isEmpty()) {
+
+                        tvEstadoAdmin.setText("Todavía no hay campañas");
+
+                    } else {
+
+                        tvEstadoAdmin.setText("Campañas: " + campanas.size());
+                    }
                 })
                 .addOnFailureListener(error ->
+
                         tvEstadoAdmin.setText("No se pudieron cargar las campañas"));
     }
 
-
-    // Al abrir si recibe un id edita la campaña y si no crea una nueva
+    // Si recibe un id edita la campaña y si no crea una nueva.
     private void abrirFormulario(String campanaId) {
+
         Intent intent = new Intent(this, FormularioCampanaActivity.class);
 
         if (campanaId != null) {
+
             intent.putExtra("campanaId", campanaId);
         }
 
         startActivity(intent);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

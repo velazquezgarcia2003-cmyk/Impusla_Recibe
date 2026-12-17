@@ -78,14 +78,17 @@ public class CampanaAdapter extends
         );
 
 
-        holder.tvRecaudacion.setText(recaudacion);
+        // Mostramos también el estado de cada campaña.
+        holder.tvRecaudacion.setText(recaudacion + " · " + campana.getEstado());
 
 
         // Detectamos cuándo el usuario pulsa sobre la fila
         holder.itemView.setOnClickListener(v -> {
 
             // Enviamos la campaña seleccionada a la Activity
-            listener.onCampanaClick(campana);
+            if (listener != null) {
+                listener.onCampanaClick(campana);
+            }
         });
     }
 

@@ -42,6 +42,16 @@
             android:textColor="#748178"
             android:textSize="15sp" />
 
+        <TextView
+            android:id="@+id/tvEstadoCampana"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:textColor="#226B4C"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <EditText
             android:id="@+id/etTituloCampana"
             android:layout_width="match_parent"
@@ -106,6 +116,26 @@
             android:text="@string/guardar_campa_a"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFinalizarCampana"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#226B4C"
+            android:text="Finalizar campaña"
+            android:textColor="#FFFFFF"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnEliminarCampana"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#B3261E"
+            android:text="Eliminar campaña"
+            android:textColor="#FFFFFF"
+            android:visibility="gone" />
 
     </LinearLayout>
 </ScrollView>

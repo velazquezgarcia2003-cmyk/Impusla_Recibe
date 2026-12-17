@@ -55,6 +55,15 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // El donante también puede gestionar sus propias campañas.
+        Button btnMisCampanas = findViewById(R.id.btnMisCampanas);
+
+        btnMisCampanas.setOnClickListener(v -> {
+            Intent intent = new Intent(this, AdminActivity.class);
+            intent.putExtra("modoAdmin", false);
+            startActivity(intent);
+        });
+
         // Vinculamos el botón para ver el historial de donaciones
         Button btnHistorialDonaciones = findViewById(R.id.btnHistorialDonaciones);
 
@@ -78,8 +87,11 @@ public class MainActivity extends AppCompatActivity {
         // Vinculamos el botón de administración
         btnAdministracion = findViewById(R.id.btnAdministracion);
 
-        btnAdministracion.setOnClickListener(v ->
-                startActivity(new Intent(this, AdminActivity.class)));
+        btnAdministracion.setOnClickListener(v -> {
+            Intent intent = new Intent(this, AdminActivity.class);
+            intent.putExtra("modoAdmin", true);
+            startActivity(intent);
+        });
 
         // Abrimos el catálogo de regalos
         Button btnRegalos = findViewById(R.id.btnRegalos);
@@ -129,7 +141,7 @@ public class MainActivity extends AppCompatActivity {
 
                         // Muestra el botón admin si coincide con su rol
                         btnAdministracion.setVisibility(
-                                "admin".equalsIgnoreCase(rol)
+                                "admin".equals(rol)
                                         ? View.VISIBLE : View.GONE);
 
                         // Limpia el nombre y pone en mayúscula su primera letra.
