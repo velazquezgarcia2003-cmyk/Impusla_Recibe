@@ -3,6 +3,7 @@ package com.g03.impulsarecibe;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,6 +28,7 @@ public class AdminActivity extends AppCompatActivity {
     private TextView tvEstadoAdmin;
     private RecyclerView rvCampanasAdmin;
     private Button btnNuevaCampana;
+    private Button btnGestionRegalos;
 
     // Conexiones con la sesión y Firestore.
     private FirebaseAuth auth;
@@ -45,6 +47,7 @@ public class AdminActivity extends AppCompatActivity {
         tvEstadoAdmin = findViewById(R.id.tvEstadoAdmin);
         rvCampanasAdmin = findViewById(R.id.rvCampanasAdmin);
         btnNuevaCampana = findViewById(R.id.btnNuevaCampana);
+        btnGestionRegalos = findViewById(R.id.btnGestionRegalos);
 
         rvCampanasAdmin.setLayoutManager(new LinearLayoutManager(this));
 
@@ -70,6 +73,10 @@ public class AdminActivity extends AppCompatActivity {
 
         btnNuevaCampana.setEnabled(false);
         btnNuevaCampana.setOnClickListener(v -> abrirFormulario(null));
+
+        // Abrimos la gestión del catálogo desde el panel de administración.
+        btnGestionRegalos.setOnClickListener(v ->
+                startActivity(new Intent(this, AdminRegalosActivity.class)));
     }
 
     // Al volver del formulario refrescamos las campañas.
@@ -83,6 +90,7 @@ public class AdminActivity extends AppCompatActivity {
     private void comprobarPermiso() {
 
         btnNuevaCampana.setEnabled(false);
+        btnGestionRegalos.setVisibility(View.GONE);
         rvCampanasAdmin.setAdapter(null);
 
         if (auth.getCurrentUser() == null) {
@@ -110,6 +118,12 @@ public class AdminActivity extends AppCompatActivity {
                     }
 
                     btnNuevaCampana.setEnabled(true);
+
+                    // Solo mostramos este botón en el panel del administrador.
+                    if (modoAdmin) {
+                        btnGestionRegalos.setVisibility(View.VISIBLE);
+                    }
+
                     cargarCampanas();
                 })
                 .addOnFailureListener(error -> {
