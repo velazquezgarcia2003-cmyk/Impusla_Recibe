@@ -120,6 +120,14 @@ service cloud.firestore {
         && request.resource.data.puntos == 0
         && request.resource.data.fechaRegistro is timestamp;
 
+      // El usuario puede modificar únicamente el nombre de su perfil
+      allow update: if esPropietario(uid)
+        && request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly(["nombre"])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 100;
+
       // Solo modificamos puntos mediante donaciones y canjes
       allow update: if esPropietario(uid)
         && movimientoPuntos();
