@@ -29,6 +29,7 @@ public class AdminActivity extends AppCompatActivity {
     private RecyclerView rvCampanasAdmin;
     private Button btnNuevaCampana;
     private Button btnGestionRegalos;
+    private Button btnVerDonacionesAdmin;
 
     // Conexiones con la sesión y Firestore.
     private FirebaseAuth auth;
@@ -48,6 +49,7 @@ public class AdminActivity extends AppCompatActivity {
         rvCampanasAdmin = findViewById(R.id.rvCampanasAdmin);
         btnNuevaCampana = findViewById(R.id.btnNuevaCampana);
         btnGestionRegalos = findViewById(R.id.btnGestionRegalos);
+        btnVerDonacionesAdmin = findViewById(R.id.btnVerDonacionesAdmin);
 
         rvCampanasAdmin.setLayoutManager(new LinearLayoutManager(this));
 
@@ -77,6 +79,10 @@ public class AdminActivity extends AppCompatActivity {
         // Abrimos la gestión del catálogo desde el panel de administración.
         btnGestionRegalos.setOnClickListener(v ->
                 startActivity(new Intent(this, AdminRegalosActivity.class)));
+
+        // Acceso al historial general de donaciones.
+        btnVerDonacionesAdmin.setOnClickListener(v ->
+                startActivity(new Intent(this, AdminDonacionesActivity.class)));
     }
 
     // Al volver del formulario refrescamos las campañas.
@@ -91,6 +97,7 @@ public class AdminActivity extends AppCompatActivity {
 
         btnNuevaCampana.setEnabled(false);
         btnGestionRegalos.setVisibility(View.GONE);
+        btnVerDonacionesAdmin.setVisibility(View.GONE);
         rvCampanasAdmin.setAdapter(null);
 
         if (auth.getCurrentUser() == null) {
@@ -122,6 +129,7 @@ public class AdminActivity extends AppCompatActivity {
                     // Solo mostramos este botón en el panel del administrador.
                     if (modoAdmin) {
                         btnGestionRegalos.setVisibility(View.VISIBLE);
+                        btnVerDonacionesAdmin.setVisibility(View.VISIBLE);
                     }
 
                     cargarCampanas();
