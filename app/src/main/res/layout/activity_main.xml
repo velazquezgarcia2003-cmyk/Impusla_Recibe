@@ -132,6 +132,16 @@
             android:visibility="gone" />
 
         <Button
+            android:id="@+id/btnEditarPerfil"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#DDE7DD"
+            android:text="Editar perfil"
+            android:textColor="#18352A"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btnCerrarSesion"
             android:layout_width="match_parent"
             android:layout_height="56dp"

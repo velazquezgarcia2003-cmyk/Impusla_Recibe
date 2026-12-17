@@ -45,6 +45,12 @@ public class MainActivity extends AppCompatActivity {
         // Acción del botón de cerrar sesión vinculado al metodo cerrar sesion
         btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
 
+        // Abrimos la pantalla para editar los datos del perfil.
+        Button btnEditarPerfil = findViewById(R.id.btnEditarPerfil);
+
+        btnEditarPerfil.setOnClickListener(v ->
+                startActivity(new Intent(this, EditarPerfilActivity.class)));
+
         // Vinculamos el botón para ver las campañas en main
         Button btnVerCampanas = findViewById(R.id.btnVerCampanas);
 
