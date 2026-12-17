@@ -1,0 +1,475 @@
+rules_version = '2';
+
+service cloud.firestore {
+
+  match /databases/{database}/documents {
+
+    // Comprobamos si hay una sesión iniciada
+    function sesion() {
+      return request.auth != null;
+    }
+
+    // Rutas de las colecciones
+    function rutaUsuario(uid) {
+      return /databases/$(database)/documents/usuarios/$(uid);
+    }
+
+    function rutaCampana(id) {
+      return /databases/$(database)/documents/campanas/$(id);
+    }
+
+    function rutaRegalo(id) {
+      return /databases/$(database)/documents/regalos/$(id);
+    }
+
+    function rutaDonacion(id) {
+      return /databases/$(database)/documents/donaciones/$(id);
+    }
+
+    function rutaCanje(id) {
+      return /databases/$(database)/documents/canjes/$(id);
+    }
+
+    // Comprobamos si es el propietario del documento
+    function esPropietario(uid) {
+      return sesion() && request.auth.uid == uid;
+    }
+
+    // Comprobamos si el usuario es administrador
+    function esAdmin() {
+      return sesion()
+        && get(rutaUsuario(request.auth.uid)).data.rol == "admin";
+    }
+
+    // Comprobamos que la donación aumenta los puntos correctamente
+    function sumarPuntos(id) {
+
+      let donacion = getAfter(rutaDonacion(id)).data;
+
+      return !exists(rutaDonacion(id))
+        && donacion.usuarioUid == request.auth.uid
+        && donacion.puntosOtorgados is int
+        && donacion.puntosOtorgados >= 0
+        && request.resource.data.puntos
+           == resource.data.puntos + donacion.puntosOtorgados;
+    }
+
+    // Comprobamos que el canje descuenta los puntos correctamente
+    function restarPuntos(id) {
+
+      let canje = getAfter(rutaCanje(id)).data;
+
+      return !exists(rutaCanje(id))
+        && canje.usuarioUid == request.auth.uid
+        && canje.puntosGastados is int
+        && canje.puntosGastados > 0
+        && request.resource.data.puntos
+           == resource.data.puntos - canje.puntosGastados;
+    }
+
+    // Validamos las modificaciones de puntos
+    function movimientoPuntos() {
+
+      let datos = request.resource.data;
+
+      return datos.diff(resource.data).affectedKeys().hasOnly([
+          "puntos",
+          "ultimaOperacionId",
+          "ultimaOperacionTipo"
+        ])
+        && datos.puntos is int
+        && datos.puntos >= 0
+        && datos.ultimaOperacionId is string
+        && datos.ultimaOperacionId.size() > 0
+        && datos.ultimaOperacionId
+           != resource.data.get("ultimaOperacionId", "")
+        && (
+          (
+            datos.ultimaOperacionTipo == "donacion"
+            && sumarPuntos(datos.ultimaOperacionId)
+          )
+          ||
+          (
+            datos.ultimaOperacionTipo == "canje"
+            && restarPuntos(datos.ultimaOperacionId)
+          )
+        );
+    }
+
+    // ========================================
+    // COLECCION USUARIOS
+    // ========================================
+
+    match /usuarios/{uid} {
+
+      allow get: if esPropietario(uid);
+
+      // Registro de un usuario nuevo
+      allow create: if esPropietario(uid)
+        && request.resource.data.keys().hasOnly([
+          "nombre",
+          "email",
+          "rol",
+          "puntos",
+          "fechaRegistro"
+        ])
+        && request.resource.data.nombre is string
+        && request.resource.data.email is string
+        && request.resource.data.rol == "donante"
+        && request.resource.data.puntos is int
+        && request.resource.data.puntos == 0
+        && request.resource.data.fechaRegistro is timestamp;
+
+      // Solo modificamos puntos mediante donaciones y canjes
+      allow update: if esPropietario(uid)
+        && movimientoPuntos();
+
+      allow delete: if false;
+    }
+
+    // Validamos los datos de las campañas
+    function datosCampanaValidos(datos) {
+
+      return datos.titulo is string
+        && datos.titulo.size() > 0
+        && datos.descripcion is string
+        && datos.descripcion.size() > 0
+        && datos.imagenUrl is string
+        && datos.metaCent is int
+        && datos.metaCent > 0
+        && datos.recaudadoCent is int
+        && datos.recaudadoCent >= 0
+        && datos.estado in ["activa", "finalizada", "eliminada"];
+    }
+
+    // Comprobamos el aumento de la recaudación
+    function aumentarRecaudacion(campanaId, operacionId) {
+
+      let donacion = getAfter(
+        rutaDonacion(operacionId)
+      ).data;
+
+      return !exists(rutaDonacion(operacionId))
+        && donacion.usuarioUid == request.auth.uid
+        && donacion.campanaId == campanaId
+        && donacion.importeCent is int
+        && donacion.importeCent > 0
+        && resource.data.estado == "activa"
+        && request.resource.data.recaudadoCent is int
+        && request.resource.data.recaudadoCent
+           == resource.data.recaudadoCent + donacion.importeCent;
+    }
+
+    // Buscamos la donación relacionada con la campaña
+    function donacionEnCampana(campanaId) {
+
+      let usuario = getAfter(
+        rutaUsuario(request.auth.uid)
+      ).data;
+
+      return usuario.ultimaOperacionTipo == "donacion"
+        && usuario.ultimaOperacionId is string
+        && aumentarRecaudacion(
+          campanaId,
+          usuario.ultimaOperacionId
+        );
+    }
+
+    // ========================================
+    // COLECCION CAMPANAS
+    // ========================================
+
+    match /campanas/{campanaId} {
+
+      allow read: if sesion();
+
+      // Un usuario autenticado puede crear sus propias campañas
+      allow create: if sesion()
+        && exists(rutaUsuario(request.auth.uid))
+        && request.resource.data.keys().hasOnly([
+          "creadorUid",
+          "titulo",
+          "descripcion",
+          "imagenUrl",
+          "estado",
+          "metaCent",
+          "recaudadoCent",
+          "creadaEn"
+        ])
+        && datosCampanaValidos(request.resource.data)
+        && request.resource.data.creadorUid == request.auth.uid
+        && request.resource.data.recaudadoCent == 0
+        && request.resource.data.estado == "activa"
+        && request.resource.data.creadaEn == request.time;
+
+      // Actualizamos la recaudación mediante una donación
+      allow update: if sesion()
+        && request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly(["recaudadoCent"])
+        && donacionEnCampana(campanaId);
+
+      // El propietario y el administrador pueden gestionar campañas
+      allow update: if sesion()
+        && request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly([
+             "titulo",
+             "descripcion",
+             "imagenUrl",
+             "metaCent",
+             "estado"
+           ])
+        && (esAdmin() || esPropietario(resource.data.creadorUid))
+        && resource.data.estado != "eliminada"
+        && (
+          request.resource.data.estado == resource.data.estado
+          || (resource.data.estado == "activa"
+              && request.resource.data.estado == "finalizada")
+          || request.resource.data.estado == "eliminada"
+        )
+        && datosCampanaValidos(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // Comprobamos los tres documentos de la donación
+    function donacionCompleta(id) {
+
+      let datos = request.resource.data;
+
+      let usuarioAntes = get(
+        rutaUsuario(request.auth.uid)
+      ).data;
+
+      let usuarioDespues = getAfter(
+        rutaUsuario(request.auth.uid)
+      ).data;
+
+      let campanaAntes = get(
+        rutaCampana(datos.campanaId)
+      ).data;
+
+      let campanaDespues = getAfter(
+        rutaCampana(datos.campanaId)
+      ).data;
+
+      return usuarioAntes.get("ultimaOperacionId", "") != id
+        && usuarioDespues.ultimaOperacionId == id
+        && usuarioDespues.ultimaOperacionTipo == "donacion"
+        && usuarioDespues.puntos is int
+        && usuarioDespues.puntos >= 0
+        && usuarioDespues.puntos
+           == usuarioAntes.puntos + datos.puntosOtorgados
+        && campanaAntes.estado == "activa"
+        && campanaDespues.recaudadoCent is int
+        && campanaDespues.recaudadoCent
+           == campanaAntes.recaudadoCent + datos.importeCent;
+    }
+
+    // ========================================
+    // COLECCION DONACIONES
+    // ========================================
+
+    match /donaciones/{operacionId} {
+
+      // Permitimos consultar una operación que todavía no existe
+      allow get: if sesion()
+        && (
+          resource == null
+          || resource.data.usuarioUid == request.auth.uid
+        );
+
+      // Cada usuario consulta sus propias donaciones
+      allow list: if sesion()
+        && resource.data.usuarioUid == request.auth.uid;
+
+      // Registramos una donación nueva
+      allow create: if sesion()
+        && request.resource.data.keys().hasOnly([
+          "usuarioUid",
+          "campanaId",
+          "importeCent",
+          "puntosOtorgados",
+          "fecha"
+        ])
+        && request.resource.data.usuarioUid == request.auth.uid
+        && request.resource.data.campanaId is string
+        && request.resource.data.importeCent is int
+        && request.resource.data.importeCent > 0
+        && request.resource.data.importeCent <= 100000000
+        && request.resource.data.puntosOtorgados is int
+        && request.resource.data.puntosOtorgados >= 0
+        && request.resource.data.puntosOtorgados <= 1000000
+        && request.resource.data.puntosOtorgados * 100
+           <= request.resource.data.importeCent
+        && request.resource.data.importeCent
+           - request.resource.data.puntosOtorgados * 100 < 100
+        && request.resource.data.fecha == request.time
+        && donacionCompleta(operacionId);
+
+      // No modificamos ni eliminamos donaciones registradas
+      allow update, delete: if false;
+    }
+
+    // Validamos los datos de los regalos
+    function datosRegaloValidos(datos) {
+
+      return datos.nombre is string
+        && datos.nombre.size() > 0
+        && datos.imagenUrl is string
+        && datos.costePuntos is int
+        && datos.costePuntos > 0
+        && datos.stock is int
+        && datos.stock >= 0
+        && datos.activo is bool;
+    }
+
+    // Comprobamos que se descuenta una unidad de stock
+    function descontarStock(regaloId, operacionId) {
+
+      let canje = getAfter(
+        rutaCanje(operacionId)
+      ).data;
+
+      return !exists(rutaCanje(operacionId))
+        && canje.usuarioUid == request.auth.uid
+        && canje.regaloId == regaloId
+        && resource.data.activo == true
+        && resource.data.stock > 0
+        && request.resource.data.stock is int
+        && request.resource.data.stock
+           == resource.data.stock - 1;
+    }
+
+    // Buscamos el canje relacionado con el regalo
+    function canjeEnRegalo(regaloId) {
+
+      let usuario = getAfter(
+        rutaUsuario(request.auth.uid)
+      ).data;
+
+      return usuario.ultimaOperacionTipo == "canje"
+        && usuario.ultimaOperacionId is string
+        && descontarStock(
+          regaloId,
+          usuario.ultimaOperacionId
+        );
+    }
+
+    // ========================================
+    // COLECCION REGALOS
+    // ========================================
+
+    match /regalos/{regaloId} {
+
+      allow read: if sesion();
+
+      // Los administradores pueden crear regalos
+      allow create: if esAdmin()
+        && request.resource.data.keys().hasOnly([
+          "nombre",
+          "imagenUrl",
+          "costePuntos",
+          "stock",
+          "activo"
+        ])
+        && datosRegaloValidos(request.resource.data);
+
+      // Reducimos el stock al realizar un canje
+      allow update: if sesion()
+        && request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly(["stock"])
+        && canjeEnRegalo(regaloId);
+
+      // Los administradores pueden gestionar los regalos
+      allow update: if sesion()
+        && request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly([
+             "nombre",
+             "imagenUrl",
+             "costePuntos",
+             "stock",
+             "activo"
+           ])
+        && esAdmin()
+        && datosRegaloValidos(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // Comprobamos los tres documentos del canje
+    function canjeCompleto(id) {
+
+      let datos = request.resource.data;
+
+      let usuarioAntes = get(
+        rutaUsuario(request.auth.uid)
+      ).data;
+
+      let usuarioDespues = getAfter(
+        rutaUsuario(request.auth.uid)
+      ).data;
+
+      let regaloAntes = get(
+        rutaRegalo(datos.regaloId)
+      ).data;
+
+      let regaloDespues = getAfter(
+        rutaRegalo(datos.regaloId)
+      ).data;
+
+      return usuarioAntes.get("ultimaOperacionId", "") != id
+        && usuarioDespues.ultimaOperacionId == id
+        && usuarioDespues.ultimaOperacionTipo == "canje"
+        && regaloAntes.activo == true
+        && regaloAntes.stock > 0
+        && regaloAntes.costePuntos == datos.puntosGastados
+        && usuarioAntes.puntos >= datos.puntosGastados
+        && usuarioDespues.puntos is int
+        && usuarioDespues.puntos
+           == usuarioAntes.puntos - datos.puntosGastados
+        && usuarioDespues.puntos >= 0
+        && regaloDespues.stock is int
+        && regaloDespues.stock == regaloAntes.stock - 1;
+    }
+
+    // ========================================
+    // COLECCION CANJES
+    // ========================================
+
+    match /canjes/{operacionId} {
+
+      // Permitimos consultar un canje que todavía no existe
+      allow get: if sesion()
+        && (
+          resource == null
+          || resource.data.usuarioUid == request.auth.uid
+        );
+
+      // Cada usuario consulta sus propios canjes
+      allow list: if sesion()
+        && resource.data.usuarioUid == request.auth.uid;
+
+      // Registramos un canje nuevo
+      allow create: if sesion()
+        && request.resource.data.keys().hasOnly([
+          "usuarioUid",
+          "regaloId",
+          "puntosGastados",
+          "fecha"
+        ])
+        && request.resource.data.usuarioUid == request.auth.uid
+        && request.resource.data.regaloId is string
+        && request.resource.data.puntosGastados is int
+        && request.resource.data.puntosGastados > 0
+        && request.resource.data.fecha == request.time
+        && canjeCompleto(operacionId);
+
+      allow update, delete: if false;
+    }
+
+    // Bloqueamos las colecciones no autorizadas
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -83,6 +83,16 @@
             android:textStyle="bold" />
 
         <Button
+            android:id="@+id/btnMisCampanas"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#226B4C"
+            android:text="Mis campañas"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btnHistorialDonaciones"
             android:layout_width="match_parent"
             android:layout_height="56dp"
