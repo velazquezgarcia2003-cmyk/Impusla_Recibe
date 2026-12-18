@@ -1,0 +1,17 @@
+<resources>
+    <color name="ir_fondo">#F5F7F2</color>
+    <color name="ir_blanco">#FFFFFF</color>
+    <color name="ir_tinta">#173B33</color>
+    <color name="ir_secundario">#52665F</color>
+    <color name="ir_verde">#17694F</color>
+    <color name="ir_azul">#14648B</color>
+    <color name="ir_suave">#E3F1E9</color>
+    <color name="ir_borde">#D8E4DA</color>
+    <color name="ir_oro">#D6A849</color>
+    <color name="ir_error">#A6322D</color>
+    <color name="ir_desactivado">#D4DDD7</color>
+    <color name="ir_texto_desactivado">#61716A</color>
+    <color name="ir_verde_oscuro">#124D3B</color>
+    <color name="ir_blanco_suave">#E7F5E9</color>
+    <color name="ir_fondo_azul">#E4F0F6</color>
+</resources>

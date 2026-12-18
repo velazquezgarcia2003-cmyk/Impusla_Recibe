@@ -1,41 +1,62 @@
-<?xml version="1.0" encoding="utf-8"?>
-
+<?xml version='1.0' encoding='utf-8'?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp">
-
+    android:background="@color/ir_fondo"
+    android:paddingStart="22dp"
+    android:paddingEnd="22dp"
+    android:paddingTop="40dp"
+    android:paddingBottom="24dp">
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/impulsa_recibe"
+        android:textColor="@color/ir_azul"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.02"
+        android:layout_marginBottom="10dp" />
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Catálogo de regalos"
         android:textSize="26sp"
-        android:textStyle="bold" />
-
+        android:textStyle="bold"
+        android:textColor="@color/ir_tinta" />
     <TextView
         android:id="@+id/tvEstadoRegalos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Cargando regalos..." />
-
+        android:text="Cargando regalos..."
+        android:textColor="@color/ir_secundario"
+        android:textSize="14sp" />
     <ListView
         android:id="@+id/lvRegalos"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="16dp" />
-
+        android:layout_marginTop="16dp"
+        android:background="@drawable/ir_tarjeta"
+        android:divider="@color/ir_borde"
+        android:dividerHeight="1dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:clipToPadding="false" />
     <Button
         android:id="@+id/btnReintentarCanje"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:backgroundTint="#226B4C"
+        android:layout_height="52dp"
+        android:backgroundTint="@color/ir_boton_principal"
         android:text="Reintentar canje"
-        android:textColor="#FFFFFF"
-        android:visibility="gone" />
-
+        android:textColor="@color/ir_texto_boton_claro"
+        android:visibility="gone"
+        android:textAllCaps="false"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:minHeight="48dp"
+        android:letterSpacing="0" />
 </LinearLayout>

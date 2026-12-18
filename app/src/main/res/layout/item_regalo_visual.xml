@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:descendantFocusability="blocksDescendants"
+    android:padding="10dp"
+    android:background="@color/ir_blanco"
+    android:minHeight="136dp">
+
+    <ImageView
+        android:id="@+id/ivFotoRegalo"
+        android:layout_width="116dp"
+        android:layout_height="116dp"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/ir_tarjeta_suave"
+        android:clipToOutline="true"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ir_regalos_varios" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvNombreRegalo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="17sp"
+            android:textColor="@color/ir_tinta"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvPuntosRegalo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="16sp"
+            android:textColor="@color/ir_verde"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStockRegalo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textSize="13sp"
+            android:textColor="@color/ir_secundario" />
+
+        <TextView
+            android:id="@+id/tvEstadoRegaloVisual"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="@drawable/ir_tarjeta_suave"
+            android:textSize="12sp"
+            android:textColor="@color/ir_verde"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</LinearLayout>

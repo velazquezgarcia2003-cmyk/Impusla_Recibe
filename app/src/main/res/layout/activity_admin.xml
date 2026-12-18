@@ -1,84 +1,88 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7F1"
+    android:background="@color/ir_fondo"
     android:orientation="vertical"
-    android:paddingStart="24dp"
-    android:paddingTop="28dp"
-    android:paddingEnd="24dp"
-    android:paddingBottom="16dp">
-
+    android:paddingStart="22dp"
+    android:paddingTop="40dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="24dp">
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/impulsa_recibe"
-        android:textColor="#226B4C"
-        android:textSize="13sp"
+        android:textColor="@color/ir_azul"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:letterSpacing="0.08" />
-
+        android:letterSpacing="0.02" />
     <TextView
         android:id="@+id/tvTituloGestion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="@string/administrador"
-        android:textColor="#18352A"
+        android:textColor="@color/ir_tinta"
         android:textSize="28sp"
         android:textStyle="bold" />
-
     <TextView
         android:id="@+id/tvDescripcionGestion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/crea_revisa_y_edita_tus_campa_as"
-        android:textColor="#748178"
+        android:textColor="@color/ir_secundario"
         android:textSize="15sp" />
-
     <Button
         android:id="@+id/btnNuevaCampana"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:layout_marginTop="24dp"
-        android:backgroundTint="#226B4C"
+        android:backgroundTint="@color/ir_boton_principal"
         android:text="@string/crear_campa_a"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold" />
-
+        android:textColor="@color/ir_texto_boton_claro"
+        android:textStyle="bold"
+        android:textAllCaps="false"
+        android:textSize="15sp"
+        android:minHeight="48dp"
+        android:letterSpacing="0" />
     <Button
         android:id="@+id/btnGestionRegalos"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:layout_marginTop="8dp"
-        android:backgroundTint="#226B4C"
+        android:backgroundTint="@color/ir_boton_azul"
         android:text="Gestionar regalos"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/ir_texto_boton_oscuro"
         android:textStyle="bold"
-        android:visibility="gone" />
-
+        android:visibility="gone"
+        android:textAllCaps="false"
+        android:textSize="15sp"
+        android:minHeight="48dp"
+        android:letterSpacing="0" />
     <Button
         android:id="@+id/btnVerDonacionesAdmin"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:layout_marginTop="8dp"
-        android:backgroundTint="#226B4C"
+        android:backgroundTint="@color/ir_boton_secundario"
         android:text="Ver donaciones"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/ir_texto_boton_oscuro"
         android:textStyle="bold"
-        android:visibility="gone" />
-
+        android:visibility="gone"
+        android:textAllCaps="false"
+        android:textSize="15sp"
+        android:minHeight="48dp"
+        android:letterSpacing="0" />
     <TextView
         android:id="@+id/tvEstadoAdmin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:text="@string/cargando_campa_as"
-        android:textColor="#748178"
+        android:textColor="@color/ir_secundario"
         android:textSize="14sp" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCampanasAdmin"
         android:layout_width="match_parent"
@@ -87,5 +91,4 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="8dp" />
-
 </LinearLayout>

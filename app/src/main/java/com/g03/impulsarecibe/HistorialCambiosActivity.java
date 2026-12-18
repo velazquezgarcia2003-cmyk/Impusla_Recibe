@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -14,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.g03.impulsarecibe.util.ImagenesSolidarias;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -174,6 +176,9 @@ public class HistorialCambiosActivity extends AppCompatActivity {
 
             String recompensa = cambio.getString("recompensaTitulo");
 
+            holder.ivRegalo.setImageResource(
+                    ImagenesSolidarias.imagenRegalo(recompensa));
+
             holder.tvRecompensa.setText(recompensa == null
                     ? "Regalo solidario" : recompensa);
 
@@ -211,6 +216,8 @@ public class HistorialCambiosActivity extends AppCompatActivity {
 
                                         if (nombre != null) {
                                             holder.tvRecompensa.setText(nombre);
+                                            holder.ivRegalo.setImageResource(
+                                                    ImagenesSolidarias.imagenRegalo(nombre));
                                         }
                                     }
                                 });
@@ -227,6 +234,7 @@ public class HistorialCambiosActivity extends AppCompatActivity {
     private static class CambioViewHolder
             extends RecyclerView.ViewHolder {
 
+        private final ImageView ivRegalo;
         private final TextView tvRecompensa;
         private final TextView tvFecha;
         private final TextView tvPuntos;
@@ -238,6 +246,7 @@ public class HistorialCambiosActivity extends AppCompatActivity {
 
             super(vista);
 
+            ivRegalo = vista.findViewById(R.id.ivCambioRegalo);
             tvRecompensa = vista.findViewById(R.id.tvCambioRecompensa);
             tvFecha = vista.findViewById(R.id.tvCambioFecha);
             tvPuntos = vista.findViewById(R.id.tvCambioPuntos);
