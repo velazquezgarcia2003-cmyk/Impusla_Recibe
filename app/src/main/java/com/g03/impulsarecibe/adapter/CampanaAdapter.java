@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.ImageView;
 
 // Importamos las clases necesarias para trabajar con RecyclerView
 import androidx.annotation.NonNull;
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 // Importamos los recursos y nuestra clase Campana
 import com.g03.impulsarecibe.R;
 import com.g03.impulsarecibe.modelo.Campana;
+import com.g03.impulsarecibe.util.ImagenesSolidarias;
 
 // Importamos las clases para trabajar con listas
 // y dar formato a los importes
@@ -68,6 +70,9 @@ public class CampanaAdapter extends
         holder.tvTitulo.setText(campana.getTitulo());
         holder.tvDescripcion.setText(campana.getDescripcion());
 
+        ImagenesSolidarias.mostrarCampana(holder.ivCampana,
+                campana.getTitulo(), campana.getDescripcion());
+
 
         // PENDIENTE REVISION !!!!!!
         String recaudacion = String.format(
@@ -103,6 +108,7 @@ public class CampanaAdapter extends
     public static class CampanaViewHolder
             extends RecyclerView.ViewHolder {
 
+        ImageView ivCampana;
         TextView tvTitulo;
         TextView tvDescripcion;
         TextView tvRecaudacion;
@@ -113,6 +119,8 @@ public class CampanaAdapter extends
             super(itemView);
 
             // Vinculo los elementos visuales con sus identificadores del archivo item_campana.xml
+
+            ivCampana = itemView.findViewById(R.id.ivCampanaFoto);
 
             tvTitulo = itemView.findViewById(
                     R.id.tvTituloCampana);

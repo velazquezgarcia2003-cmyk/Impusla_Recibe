@@ -1,51 +1,57 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="2dp"
     android:layout_marginEnd="2dp"
     android:layout_marginBottom="12dp"
-    android:background="#FFFFFF"
-    android:elevation="3dp"
+    android:background="@drawable/ir_tarjeta"
+    android:elevation="1dp"
     android:orientation="vertical"
     android:padding="16dp">
+    <ImageView
+        android:id="@+id/ivCambioRegalo"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/ir_tarjeta_suave"
+        android:clipToOutline="true"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ir_regalos_varios" />
 
     <TextView
         android:id="@+id/tvCambioRecompensa"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/nombre_de_la_recompensa"
-        android:textColor="#18352A"
+        android:textColor="@color/ir_tinta"
         android:textSize="17sp"
         android:textStyle="bold" />
-
     <TextView
         android:id="@+id/tvCambioFecha"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:text="@string/fecha_del_cambio"
-        android:textColor="#748178"
+        android:textColor="@color/ir_secundario"
         android:textSize="13sp" />
-
     <TextView
         android:id="@+id/tvCambioPuntos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="@string/puntos_usados_50"
-        android:textColor="#226B4C"
+        android:textColor="@color/ir_verde"
         android:textSize="16sp"
         android:textStyle="bold" />
-
     <TextView
         android:id="@+id/tvCambioEstado"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="@string/estado_completado"
-        android:textColor="#748178"
+        android:textColor="@color/ir_secundario"
         android:textSize="14sp" />
-
 </LinearLayout>

@@ -1,48 +1,56 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/ir_fondo">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F5F7F1"
+        android:background="@color/ir_fondo"
         android:orientation="vertical"
-        android:padding="24dp">
-
-
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="24dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/impulsa_recibe"
+            android:textColor="@color/ir_azul"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.02"
+            android:layout_marginBottom="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/mi_actividad"
-            android:textColor="#18352A"
+            android:textColor="@color/ir_tinta"
             android:textSize="28sp"
             android:textStyle="bold" />
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/historial_de_donaciones"
-            android:textColor="#748178"
+            android:textColor="@color/ir_secundario"
             android:textSize="16sp" />
-
         <TextView
             android:id="@+id/tvEstadoDonaciones"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/cargando_donaciones"
-            android:textColor="#748178"
+            android:textColor="@color/ir_secundario"
             android:textSize="14sp" />
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvDonaciones"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="12dp"
-            android:layout_weight="1" />
-
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp" />
     </LinearLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

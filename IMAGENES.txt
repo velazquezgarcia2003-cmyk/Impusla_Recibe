@@ -1,0 +1,20 @@
+IMÁGENES DEL PROTOTIPO
+Creadas con la herramienta de generación de imágenes de ChatGPT.
+Para los regalos se utilizó el logotipo original de Impulsa+Recibe
+como referencia visual. Las imágenes son ilustrativas, no son
+fotografías de productos disponibles ni de beneficiarios reales.
+
+Recursos: app/src/main/res/drawable-nodpi/
+Descripción de los encargos visuales:
+ir_regalo_bolsa.jpg — Bolsa de tela solidaria con logotipo.
+ir_regalo_taza.jpg — Taza de cerámica solidaria con logotipo.
+ir_regalo_peluche.jpg — Oso de peluche solidario con logotipo.
+ir_regalo_bufanda.jpg — Bufanda solidaria con logotipo.
+ir_regalo_gorra.jpg — Gorra solidaria con logotipo.
+ir_regalos_varios.jpg — Composición de varios regalos con la marca.
+ir_campana_escolar.jpg — Material y mochilas escolares para donación.
+ir_campana_familias.jpg — Ayuda alimentaria y artículos básicos para familias.
+ir_campana_animales.jpg — Perro y gato en contexto de ayuda a animales.
+
+Estilo: fotografía naturalista, iluminación suave y fondo limpio.
+Imágenes comprimidas en JPEG para reducir el tamaño del proyecto.

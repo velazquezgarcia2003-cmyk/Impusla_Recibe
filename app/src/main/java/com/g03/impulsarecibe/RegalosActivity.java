@@ -3,7 +3,6 @@ package com.g03.impulsarecibe;
 import android.os.Bundle;
 import android.content.Intent;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -16,8 +15,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.g03.impulsarecibe.repository.CanjeRepository;
+import com.g03.impulsarecibe.adapter.RegaloAdapter;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -95,23 +94,8 @@ public class RegalosActivity extends AppCompatActivity {
 
                     regalos = resultado;
 
-                    ArrayList<String> nombres = new ArrayList<>();
-
-                    for (DocumentSnapshot regalo : regalos) {
-
-                        nombres.add(
-                                regalo.getString("nombre")
-                                        + "\n"
-                                        + regalo.getLong("costePuntos")
-                                        + " puntos | Stock: "
-                                        + regalo.getLong("stock"));
-                    }
-
-                    ArrayAdapter<String> adapter =
-                            new ArrayAdapter<>(
-                                    this,
-                                    android.R.layout.simple_list_item_1,
-                                    nombres);
+                    RegaloAdapter adapter =
+                            new RegaloAdapter(this, regalos, false);
 
                     lvRegalos.setAdapter(adapter);
 

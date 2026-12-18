@@ -1,7 +1,17 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.ImpulsarRecibe" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+<resources>
+    <style name="Base.Theme.ImpulsarRecibe" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ir_verde</item>
+        <item name="colorOnPrimary">@color/ir_blanco</item>
+        <item name="colorSecondary">@color/ir_azul</item>
+        <item name="colorOnSecondary">@color/ir_blanco</item>
+        <item name="colorSurface">@color/ir_blanco</item>
+        <item name="colorOnSurface">@color/ir_tinta</item>
+        <item name="colorError">@color/ir_error</item>
+        <item name="android:windowBackground">@color/ir_fondo</item>
+        <item name="android:statusBarColor">@color/ir_fondo</item>
+        <item name="android:navigationBarColor">@color/ir_fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">sans</item>
     </style>
 </resources>

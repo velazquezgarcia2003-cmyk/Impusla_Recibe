@@ -1,11 +1,8 @@
 package com.g03.impulsarecibe;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -13,11 +10,11 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.g03.impulsarecibe.repository.RegaloRepository;
+import com.g03.impulsarecibe.adapter.RegaloAdapter;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -129,35 +126,8 @@ public class AdminRegalosActivity extends AppCompatActivity {
 
                     regalos = resultado;
 
-                    ArrayList<String> textos = new ArrayList<>();
-
-                    for (DocumentSnapshot regalo : regalos) {
-
-                        String estado = Boolean.TRUE.equals(
-                                regalo.getBoolean("activo"))
-                                ? "Activo" : "Inactivo";
-
-                        textos.add(regalo.getString("nombre") + "\n"
-                                + regalo.getLong("costePuntos") + " puntos · Stock: "
-                                + regalo.getLong("stock") + " · " + estado);
-                    }
-
-                    ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                            this, android.R.layout.simple_list_item_1, textos) {
-
-                        @NonNull
-                        @Override
-                        public View getView(int posicion, View vista,
-                                            @NonNull ViewGroup padre) {
-
-                            TextView fila = (TextView) super.getView(
-                                    posicion, vista, padre);
-
-                            fila.setTextColor(Color.parseColor("#18352A"));
-
-                            return fila;
-                        }
-                    };
+                    RegaloAdapter adapter =
+                            new RegaloAdapter(this, regalos, true);
 
                     lvRegalosAdmin.setAdapter(adapter);
 

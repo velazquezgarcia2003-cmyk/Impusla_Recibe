@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.text.InputType;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,6 +17,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.g03.impulsarecibe.modelo.Campana;
 import com.g03.impulsarecibe.repository.CampanaRepository;
 import com.g03.impulsarecibe.repository.DonacionRepository;
+import com.g03.impulsarecibe.util.ImagenesSolidarias;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -23,6 +25,7 @@ import java.math.BigDecimal;
 
 public class DetalleCampanaActivity extends AppCompatActivity {
 
+    private ImageView ivDetalleCampana;
     private TextView tvTitulo;
     private TextView tvDescripcion;
     private TextView tvRecaudacion;
@@ -47,6 +50,7 @@ public class DetalleCampanaActivity extends AppCompatActivity {
             return;
         }
 
+        ivDetalleCampana = findViewById(R.id.ivDetalleCampana);
         tvTitulo = findViewById(R.id.tvDetalleTitulo);
         tvDescripcion = findViewById(R.id.tvDetalleDescripcion);
         tvRecaudacion = findViewById(R.id.tvDetalleRecaudacion);
@@ -116,6 +120,9 @@ public class DetalleCampanaActivity extends AppCompatActivity {
     }
 
     private void mostrarCampana(Campana campana) {
+
+        ImagenesSolidarias.mostrarCampana(ivDetalleCampana,
+                campana.getTitulo(), campana.getDescripcion());
 
         tvTitulo.setText(valor(campana.getTitulo(), "Campaña"));
 

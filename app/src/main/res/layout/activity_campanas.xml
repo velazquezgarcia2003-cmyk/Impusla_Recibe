@@ -1,56 +1,46 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<!-- Organiza la cabecera y la lista de campañas en vertical. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F7F1"
-    android:paddingStart="24dp"
-    android:paddingTop="28dp"
-    android:paddingEnd="24dp"
-    android:paddingBottom="16dp">
-
-
+    android:background="@color/ir_fondo"
+    android:paddingStart="22dp"
+    android:paddingTop="40dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="24dp">
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/impulsa_recibe_3"
-        android:textColor="#226B4C"
-        android:textSize="13sp"
+        android:textColor="@color/ir_azul"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:letterSpacing="0.08" />
-
-
+        android:letterSpacing="0.02" />
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="@string/campa_as_activas"
-        android:textColor="#18352A"
+        android:textColor="@color/ir_tinta"
         android:textSize="28sp"
         android:textStyle="bold" />
-
-
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/descubre_proyectos_que_puedes_apoyar"
-        android:textColor="#748178"
+        android:textColor="@color/ir_secundario"
         android:textSize="15sp" />
-
-
     <TextView
         android:id="@+id/tvEstadoCampanas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:text="@string/cargando_campa_as_2"
-        android:textColor="#748178"
+        android:textColor="@color/ir_secundario"
         android:textSize="14sp" />
-
     <!-- Se muestra aquí las tarjetas de campañas. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCampanas"
@@ -60,5 +50,4 @@
         android:layout_marginTop="12dp"
         android:clipToPadding="false"
         android:paddingBottom="8dp" />
-
 </LinearLayout>
